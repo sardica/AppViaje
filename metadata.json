@@ -1,0 +1,5 @@
+{
+  "name": "Sucre Itinerary Planner",
+  "description": "An interactive travel planner to organize a 5-day trip to Sucre, Bolivia. Users can prioritize attractions and restaurants, then drag and drop them into a daily schedule. Each location includes a photo and a link to its location on Google Maps.",
+  "requestFramePermissions": []
+}
