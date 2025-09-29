@@ -1,8 +1,8 @@
-
 import React from 'react';
 import { Place, DragData } from '../types';
 import PlaceCard from './PlaceCard';
 import DropIndicator from './DropIndicator';
+import PlusIcon from './icons/PlusIcon';
 
 interface ColumnProps {
   id: string;
@@ -15,11 +15,14 @@ interface ColumnProps {
   onDragOver: (e: React.DragEvent<HTMLDivElement>, id: string) => void;
   onDragLeave: (e: React.DragEvent<HTMLDivElement>) => void;
   onDrop: (e: React.DragEvent<HTMLDivElement>, destinationId: string) => void;
+  onCardClick: (place: Place) => void;
+  onOpenAddModal?: () => void;
 }
 
 const Column: React.FC<ColumnProps> = ({ 
     id, title, subtitle, places, draggedItem, dragOverItemId, 
-    onDragStart, onDragOver, onDragLeave, onDrop 
+    onDragStart, onDragOver, onDragLeave, onDrop, onCardClick,
+    onOpenAddModal
 }) => {
   const isDraggingOver = dragOverItemId?.startsWith(id);
   
@@ -30,9 +33,20 @@ const Column: React.FC<ColumnProps> = ({
       onDragLeave={onDragLeave}
       onDrop={(e) => onDrop(e, id)}
     >
-      <div className="mb-4 px-2">
-        <h2 className="text-xl font-bold text-slate-700">{title}</h2>
-        {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+      <div className="mb-4 px-2 flex justify-between items-center">
+        <div>
+            <h2 className="text-xl font-bold text-slate-700">{title}</h2>
+            {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+        </div>
+        {id === 'priority' && onOpenAddModal && (
+            <button 
+                onClick={onOpenAddModal} 
+                className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-300/70 rounded-full transition-all"
+                aria-label="Añadir nuevo lugar"
+            >
+                <PlusIcon className="w-5 h-5" />
+            </button>
+        )}
       </div>
       <div className="overflow-y-auto h-[calc(100%-4rem)] pr-1">
         {places.map((place) => {
@@ -48,6 +62,7 @@ const Column: React.FC<ColumnProps> = ({
                             sourceId={id}
                             isDragging={draggedItem?.placeId === place.id}
                             onDragStart={onDragStart}
+                            onClick={onCardClick}
                         />
                     </div>
                  </React.Fragment>

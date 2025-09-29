@@ -1,4 +1,3 @@
-
 export type PlaceType = 'attraction' | 'terrace' | 'gourmet';
 
 export interface Place {
@@ -6,8 +5,10 @@ export interface Place {
   category: string;
   name: string;
   description: string;
+  extendedDescription: string;
   address: string;
   imageUrl: string;
+  galleryImages: string[];
   type: PlaceType;
 }
 

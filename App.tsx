@@ -2,6 +2,8 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { Place, ItineraryDay, DragData } from './types';
 import { initialPlaces } from './data';
 import Column from './components/Column';
+import PlaceDetailModal from './components/PlaceDetailModal';
+import AddPlaceModal from './components/AddPlaceModal';
 
 // Define keys for localStorage
 const PLACES_STORAGE_KEY = 'sucre_itinerary_places';
@@ -36,6 +38,9 @@ const App: React.FC = () => {
       return defaultItineraryState; // Fallback to default on error
     }
   });
+
+  const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   // Effect to save state to localStorage whenever it changes
   useEffect(() => {
@@ -119,54 +124,89 @@ const App: React.FC = () => {
     setDraggedItem(null);
   }, [places, itinerary, dragOverItemId]);
 
-  return (
-    <div className="min-h-screen text-slate-800 p-4 sm:p-6 lg:p-8">
-      <header className="text-center mb-8">
-        <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">Planificador de Viaje a Sucre</h1>
-        <p className="mt-2 text-lg text-slate-600 max-w-2xl mx-auto">
-          Arrastra los lugares de interés a tu itinerario de 5 días. ¡Organiza tu aventura en la Ciudad Blanca!
-        </p>
-      </header>
+  const handleCardClick = (place: Place) => {
+    setSelectedPlace(place);
+  };
 
-      <main className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[calc(100vh-12rem)]">
-        <div className="lg:col-span-1 h-full">
-            <Column
-                id="priority"
-                title="Lugares para Visitar"
-                subtitle="Prioriza arrastrando y soltando"
-                places={places}
-                draggedItem={draggedItem}
-                dragOverItemId={dragOverItemId}
-                onDragStart={handleDragStart}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-            />
-        </div>
-        
-        <div className="lg:col-span-3 h-full">
-            <div className="p-4 rounded-2xl bg-white/60 shadow-lg h-full">
-                 <h2 className="text-2xl font-bold text-slate-800 mb-4 px-2">Tu Itinerario de 5 Días</h2>
-                 <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 h-[calc(100%-3rem)]">
-                    {itinerary.map(day => (
-                        <Column
-                            key={day.day}
-                            id={`day-${day.day}`}
-                            title={day.title}
-                            places={day.places}
-                            draggedItem={draggedItem}
-                            dragOverItemId={dragOverItemId}
-                            onDragStart={handleDragStart}
-                            onDragOver={handleDragOver}
-                            onDragLeave={handleDragLeave}
-                            onDrop={handleDrop}
-                        />
-                    ))}
-                 </div>
-            </div>
-        </div>
-      </main>
-    </div>
+  const handleCloseModal = () => {
+    setSelectedPlace(null);
+  };
+  
+  const handleOpenAddModal = () => setIsAddModalOpen(true);
+  const handleCloseAddModal = () => setIsAddModalOpen(false);
+
+  const handleSaveNewPlace = (newPlaceData: Omit<Place, 'id' | 'galleryImages'>) => {
+      const newPlace: Place = {
+          ...newPlaceData,
+          id: `custom-${Date.now()}`,
+          galleryImages: [newPlaceData.imageUrl], // Use main image as the only gallery image
+      };
+      setPlaces(prevPlaces => [newPlace, ...prevPlaces]);
+      setIsAddModalOpen(false);
+  };
+
+  return (
+    <>
+      <div className="min-h-screen text-slate-800 p-4 sm:p-6 lg:p-8">
+        <header className="text-center mb-8">
+          <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">Planificador de Viaje a Sucre</h1>
+          <p className="mt-2 text-lg text-slate-600 max-w-2xl mx-auto">
+            Arrastra los lugares de interés a tu itinerario de 5 días. ¡Organiza tu aventura en la Ciudad Blanca!
+          </p>
+        </header>
+
+        <main className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[calc(100vh-12rem)]">
+          <div className="lg:col-span-1 h-full">
+              <Column
+                  id="priority"
+                  title="Lugares para Visitar"
+                  subtitle="Prioriza y añade nuevos lugares"
+                  places={places}
+                  draggedItem={draggedItem}
+                  dragOverItemId={dragOverItemId}
+                  onDragStart={handleDragStart}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onCardClick={handleCardClick}
+                  onOpenAddModal={handleOpenAddModal}
+              />
+          </div>
+          
+          <div className="lg:col-span-3 h-full">
+              <div className="p-4 rounded-2xl bg-white/60 shadow-lg h-full">
+                   <h2 className="text-2xl font-bold text-slate-800 mb-4 px-2">Tu Itinerario de 5 Días</h2>
+                   <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 h-[calc(100%-3rem)]">
+                      {itinerary.map(day => (
+                          <Column
+                              key={day.day}
+                              id={`day-${day.day}`}
+                              title={day.title}
+                              places={day.places}
+                              draggedItem={draggedItem}
+                              dragOverItemId={dragOverItemId}
+                              onDragStart={handleDragStart}
+                              onDragOver={handleDragOver}
+                              onDragLeave={handleDragLeave}
+                              onDrop={handleDrop}
+                              onCardClick={handleCardClick}
+                          />
+                      ))}
+                   </div>
+              </div>
+          </div>
+        </main>
+      </div>
+      {isAddModalOpen && (
+        <AddPlaceModal
+            onClose={handleCloseAddModal}
+            onSave={handleSaveNewPlace}
+        />
+      )}
+      {selectedPlace && (
+        <PlaceDetailModal place={selectedPlace} onClose={handleCloseModal} />
+      )}
+    </>
   );
 };
 
